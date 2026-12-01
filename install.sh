@@ -242,7 +242,7 @@ EOF
         --set falcosidekick.config.discord.minimumpriority="warning" \
         --set falcosidekick.config.loki.hostport="http://loki-gateway.monitoring.svc.cluster.local:80" \
         --set falcosidekick.config.loki.minimumpriority="notice" \
-        --set falcosidekick.config.customfields="runbook:github.com/JoseLorenzana272/fortress-in-a-box/blob/main/RUNBOOKS.md" \
+        --set falcosidekick.config.customfields="runbook:fortressinabox.dev/runbooks" \
         --wait \
         --timeout 10m
     else
@@ -261,7 +261,7 @@ EOF
         --set falcosidekick.webui.replicaCount=1 \
         --set falcosidekick.config.loki.hostport="http://loki-gateway.monitoring.svc.cluster.local:80" \
         --set falcosidekick.config.loki.minimumpriority="notice" \
-        --set falcosidekick.config.customfields="runbook:github.com/JoseLorenzana272/fortress-in-a-box/blob/main/RUNBOOKS.md" \
+        --set falcosidekick.config.customfields="runbook:fortressinabox.dev/runbooks" \
         --wait
     fi
 
