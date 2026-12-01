@@ -364,6 +364,12 @@ If it is rejected, the error message names the exact field to fix. Debug contain
 
 ---
 
+## When You Get an Alert
+
+[RUNBOOKS.md](RUNBOOKS.md) explains each Falco alert in plain words: what it means, when it's normal, and what to do. Every alert in Discord and Grafana includes a `runbook` field with the address of that page.
+
+---
+
 ## Architecture
 ```
 GitHub Repository (Source of Truth)
