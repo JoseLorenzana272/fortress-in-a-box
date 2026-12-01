@@ -218,10 +218,11 @@ customRules:
       priority: WARNING
       tags: [container, mitre_credential_access]
 
-    # Silence expected K8s API connections from platform tools (Loki, Grafana, ArgoCD)
+    # Silence expected K8s API connections from platform tools (Loki, Grafana, ArgoCD, Kyverno)
     - macro: user_known_contact_k8s_api_server_activities
-      append: true
-      condition: or (k8s.ns.name in (argocd, monitoring))
+      condition: or (k8s.ns.name in (argocd, monitoring, kyverno))
+      override:
+        condition: append
 EOF
 
     if [ -n "$DISCORD_WEBHOOK" ]; then
