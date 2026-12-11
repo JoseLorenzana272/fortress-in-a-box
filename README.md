@@ -8,7 +8,7 @@
 ![Kubernetes](https://img.shields.io/badge/kubernetes-ready-blue)
 ![Made with](https://img.shields.io/badge/made%20with-❤️%20for%20NGOs-red)
 
-<img width="1920" height="1080" alt="FORTRESS-logo" src="https://github.com/user-attachments/assets/7aef3e3a-c75a-4869-812a-1d45cf0bdbe6" />
+<p align="center"><img src="docs/img/fortress-logo.svg" alt="Fortress in a Box" width="420"></p>
 
 ## Who This Is For
 

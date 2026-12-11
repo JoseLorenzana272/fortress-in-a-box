@@ -1,1131 +1,658 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="solid" data-motion>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fortress in a Box — Kubernetes Security for Resource-Constrained Organizations</title>
-  <meta name="description" content="Fortress in a Box delivers automated defense-in-depth for Kubernetes with Trivy, Kyverno, Falco, Argo CD, Grafana, and Loki.">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://fortressinabox.dev/">
-  
-  <meta name="google-site-verification" content="9T88klh6OoBFpb9XppHgQVgXJfUip1a9AUFfHi59wxE" />
-
-  <!-- Open Graph / Facebook -->
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://fortressinabox.dev/">
-  <meta property="og:site_name" content="Fortress in a Box">
-  <meta property="og:title" content="Fortress in a Box — Kubernetes Security for Resource-Constrained Organizations">
-  <meta property="og:description" content="Automated defense-in-depth for Kubernetes using Trivy, Kyverno, Falco, Argo CD, Grafana, and Loki.">
-  <meta property="og:image" content="https://github.com/user-attachments/assets/b399b965-9f2b-43fb-9b2c-182e6c9d7d63">
-
-  <!-- Twitter -->
-  <meta property="twitter:card" content="summary_large_image">
-  <meta property="twitter:url" content="https://fortressinabox.dev/">
-  <meta property="twitter:title" content="Fortress in a Box — Kubernetes Security for Resource-Constrained Organizations">
-  <meta property="twitter:description" content="Automated defense-in-depth for Kubernetes using Trivy, Kyverno, Falco, Argo CD, Grafana, and Loki.">
-  <meta property="twitter:image" content="https://github.com/user-attachments/assets/b399b965-9f2b-43fb-9b2c-182e6c9d7d63">
-
-  <link rel="icon" type="image/png" sizes="192x192" href="web-app-manifest.png">
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-  <meta name="theme-color" content="#050505">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DTP6H3JY0L"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-
-    gtag('config', 'G-DTP6H3JY0L');
-  </script>
-  
-  <style>
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; border-radius: 0 !important; }
-
-    ::selection {
-      background: var(--accent);
-      color: #000;
-    }
-
-    :root {
-      --bg: #050505;
-      --surface: #0d0d0d;
-      --surface-hover: #141414;
-      --border: #222222;
-      --border-bright: #444444;
-      --text: #ffffff;
-      --text-muted: #8c8c8c;
-      --text-dark: #555555;
-      --accent: #6bb6ff;
-      --accent-dim: rgba(107, 182, 255, 0.16);
-      --green: #00ff66;
-      --red: #ff3333;
-      --sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-      --mono: 'Space Mono', monospace;
-    }
-
-    body {
-      font-family: var(--sans);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    /* SCROLLBAR */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: var(--bg); }
-    ::-webkit-scrollbar-thumb { background: var(--border-bright); }
-
-    /* NAV */
-    nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 100;
-      padding: 0 2.5rem;
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--border);
-      background: var(--bg);
-    }
-
-    .nav-logo {
-      display: flex; align-items: center; gap: 0.8rem;
-      font-family: var(--mono);
-      font-size: 0.85rem; font-weight: 700;
-      color: var(--text); text-decoration: none;
-      letter-spacing: -0.02em;
-    }
-    .nav-logo img { height: 22px; width: auto; filter: grayscale(1) brightness(1.5); }
-
-    .nav-links {
-      display: flex; align-items: center;
-      gap: 1.5rem; list-style: none;
-    }
-    .nav-links a {
-      font-family: var(--mono);
-      font-size: 0.75rem; color: var(--text-muted);
-      text-decoration: none; transition: color 0.1s;
-    }
-    .nav-links a:hover { color: var(--accent); }
-
-    .nav-gh {
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      font-family: var(--mono); font-size: 0.75rem; font-weight: 700;
-      color: #000 !important;
-      background: var(--text);
-      padding: 0.4rem 0.8rem;
-      text-decoration: none;
-      transition: background 0.1s;
-    }
-    .nav-gh:hover { background: var(--accent); }
-
-    /* HERO */
-    .hero {
-      min-height: 100vh;
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      align-items: stretch;
-      border-bottom: 1px solid var(--border);
-      padding-top: 64px;
-    }
-
-    .hero-left {
-      padding: 5rem 3.5rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      border-right: 1px solid var(--border);
-    }
-
-    .hero-right {
-      background: transparent;
-      padding: 2.5rem 3.5rem 1.5rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      position: relative;
-    }
-
-    .hero-logo {
-      max-width: 660px; height: auto;
-      filter: none;
-      opacity: 1;
-      margin: 0;
-      display: block;
-      transform: translateY(-8px);
-      background: transparent;
-    }
-
-    .hero-badge {
-      display: inline-flex; align-items: center;
-      font-family: var(--mono); font-size: 0.7rem; font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 1.5rem; letter-spacing: 0.05em;
-    }
-
-    h1 {
-      font-size: clamp(2.2rem, 5vw, 3.8rem);
-      font-weight: 700; line-height: 1.05; color: var(--text);
-      margin-bottom: 2rem; letter-spacing: -0.04em;
-      text-transform: uppercase;
-    }
-
-    .hero-sub {
-      font-size: 1.05rem; color: var(--text-muted);
-      max-width: 540px; line-height: 1.6;
-      margin-bottom: 3rem; font-weight: 400;
-    }
-
-    .hero-actions {
-      display: flex; gap: 1rem; align-items: center;
-      flex-wrap: wrap; margin-bottom: 3rem;
-    }
-
-    .btn-primary {
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      background: var(--accent); color: #04111f;
-      font-family: var(--mono); font-size: 0.8rem; font-weight: 700;
-      padding: 0.9rem 1.8rem; text-decoration: none;
-      text-transform: uppercase; border: 1px solid var(--accent);
-      transition: background 0.15s, color 0.15s;
-    }
-    .btn-primary:hover { background: transparent; color: var(--accent); }
-
-    .btn-ghost {
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      color: var(--text); font-family: var(--mono); font-size: 0.8rem;
-      padding: 0.9rem 1.8rem; text-decoration: none;
-      border: 1px solid var(--border-bright); text-transform: uppercase;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .btn-ghost:hover { border-color: var(--accent); background: rgba(107,182,255,0.08); }
-
-    .install-box {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--surface); border: 1px solid var(--border-bright);
-      padding: 0.9rem 1.2rem; width: 100%; max-width: 540px;
-      font-family: var(--mono); font-size: 0.75rem;
-    }
-    .install-box .cmd { color: var(--text); }
-    .install-box .dollar { color: var(--accent); font-weight: 700; }
-
-    .copy-btn {
-      display: inline-flex; align-items: center; gap: 0.3rem;
-      font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase;
-      color: var(--text); background: var(--bg);
-      border: 1px solid var(--border-bright);
-      padding: 0.3rem 0.6rem; cursor: pointer;
-      transition: border-color 0.1s, color 0.1s;
-    }
-    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .copy-btn.copied { color: var(--green); border-color: var(--green); }
-
-    .utility-bar {
-      position: fixed;
-      right: 1rem;
-      top: 5.5rem;
-      z-index: 110;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: rgba(10, 10, 10, 0.7);
-      border: 1px solid var(--border-bright);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      padding: 0.35rem;
-      box-shadow: 0 10px 24px rgba(0,0,0,0.2);
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
-
-    .utility-bar.hidden {
-      opacity: 0;
-      transform: translateY(-10px);
-      pointer-events: none;
-    }
-
-    .utility-btn {
-      appearance: none;
-      border: 1px solid var(--border-bright);
-      background: var(--surface);
-      color: var(--text);
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 0.62rem 0.8rem;
-      cursor: pointer;
-      text-decoration: none;
-      transition: border-color 0.15s, transform 0.15s, background 0.15s;
-    }
-    .utility-btn:hover {
-      border-color: var(--accent);
-      background: rgba(107, 182, 255, 0.08);
-      transform: translateY(-1px);
-    }
-    .utility-btn.primary {
-      background: var(--accent);
-      color: #04111f;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-
-    /* GLOBAL SECTION ELEMENTS */
-    section {
-      padding: 6rem 3.5rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .section-header {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 3.5rem;
-      margin-bottom: 4rem;
-    }
-
-    .section-meta {
-      font-family: var(--mono); font-size: 0.75rem;
-      color: var(--accent); text-transform: uppercase;
-      margin-bottom: 1rem; display: block;
-    }
-
-    h2 {
-      font-size: clamp(2rem, 4vw, 3rem);
-      font-weight: 700; line-height: 1.1;
-      color: var(--text); text-transform: uppercase;
-      letter-spacing: -0.03em;
-    }
-
-    .section-desc {
-      font-size: 1rem; color: var(--text-muted);
-      line-height: 1.6; max-width: 480px;
-    }
-    .section-desc a {
-      color: var(--accent);
-      text-decoration: underline;
-      text-decoration-color: rgba(107, 182, 255, 0.55);
-      text-underline-offset: 0.18em;
-    }
-    .section-desc a:hover {
-      color: var(--text);
-      text-decoration-color: var(--text);
-    }
-
-    /* WHY SECTION - INTEL DOSSIER STYLE */
-    .why-layout {
-      display: grid; grid-template-columns: 1.2fr 1fr;
-      gap: 5rem;
-    }
-
-    .intel-feed {
-      border-top: 1px solid var(--border-bright);
-    }
-
-    .incident {
-      padding: 2rem 0; border-bottom: 1px solid var(--border);
-    }
-
-    .incident-meta {
-      display: flex; justify-content: space-between;
-      font-family: var(--mono); font-size: 0.7rem;
-      color: var(--red); margin-bottom: 0.5rem;
-      text-transform: uppercase;
-    }
-
-    .incident h3 {
-      font-size: 1.2rem; font-weight: 700;
-      color: var(--text); margin-bottom: 0.5rem;
-      text-transform: uppercase;
-    }
-    .incident p {
-      font-size: 0.88rem; color: var(--text-muted);
-      line-height: 1.6;
-    }
-
-    .why-sidebar {
-      background: var(--surface);
-      border: 1px dashed var(--border-bright);
-      padding: 3rem;
-      display: flex; flex-direction: column; justify-content: space-between;
-    }
-
-    .why-stat {
-      font-family: var(--mono);
-      color: var(--accent); font-size: 5rem; line-height: 1; font-weight: 700;
-      margin-bottom: 1rem;
-    }
-
-    .why-context {
-      font-size: 0.95rem; color: var(--text-muted); line-height: 1.6;
-      margin-bottom: 3rem;
-    }
-
-    .why-callout {
-      font-family: var(--mono);
-      font-size: 0.85rem; color: var(--text);
-      border-left: 2px solid var(--accent);
-      padding-left: 1.5rem; line-height: 1.5;
-    }
-
-    /* ARCHITECTURE (VERTICAL SECURITY STACK) */
-    .stack-container {
-      margin-top: 2rem;
-    }
-
-    .stack-layer {
-      display: grid;
-      grid-template-columns: 100px 1.5fr 3fr 1.2fr;
-      align-items: center;
-      padding: 2.5rem 1.5rem;
-      border-bottom: 1px solid var(--border-bright);
-      transition: background 0.1s;
-    }
-    .stack-layer:first-child { border-top: 1px solid var(--border-bright); }
-    .stack-layer:hover { background: var(--surface); }
-
-    .stack-num {
-      font-family: var(--mono); font-size: 0.8rem; color: var(--text-dark);
-    }
-    .stack-layer:hover .stack-num { color: var(--accent); }
-
-    .stack-title {
-      font-size: 1.2rem; font-weight: 700; text-transform: uppercase;
-    }
-
-    .stack-desc {
-      font-size: 0.9rem; color: var(--text-muted); padding-right: 2rem;
-    }
-
-    .stack-tag {
-      font-family: var(--mono); font-size: 0.7rem;
-      color: var(--accent); background: var(--accent-dim);
-      border: 1px solid var(--accent);
-      padding: 0.3rem 0.6rem; text-align: center;
-      width: fit-content; text-transform: uppercase;
-    }
-
-    /* THREAT COVERAGE (SYSTEM STATUS LOG) */
-    .threat-terminal {
-      border: 1px solid var(--border-bright);
-      background: var(--surface);
-    }
-
-    .terminal-header {
-      background: var(--bg);
-      border-bottom: 1px solid var(--border-bright);
-      padding: 0.8rem 1.5rem;
-      display: flex; justify-content: space-between; align-items: center;
-    }
-
-    .terminal-title {
-      font-family: var(--mono); font-size: 0.7rem; color: var(--text-muted);
-      text-transform: uppercase; letter-spacing: 0.05em;
-    }
-
-    .terminal-dot {
-      width: 6px; height: 6px; background: var(--accent);
-    }
-
-    .threat-row {
-      display: grid; grid-template-columns: 1.2fr 1fr;
-      border-bottom: 1px solid var(--border);
-      font-family: var(--mono); font-size: 0.8rem;
-    }
-    .threat-row:last-child { border-bottom: none; }
-    .threat-row:hover { background: var(--bg); }
-
-    .threat-col { padding: 1.2rem 1.5rem; display: flex; align-items: center; }
-    .threat-col:first-child {
-      color: var(--text);
-      border-right: 1px solid var(--border-bright);
-    }
-    .threat-col:last-child {
-      color: var(--green);
-    }
-
-    .threat-col.hdr {
-      color: var(--text-dark) !important;
-      font-size: 0.7rem; text-transform: uppercase;
-      font-weight: 700;
-      background: var(--bg);
-    }
-
-    /* ARCHITECTURE BLUEPRINT */
-    .blueprint-wrapper {
-      background: var(--surface);
-      border: 1px solid var(--border-bright);
-      padding: 3rem;
-      overflow-x: auto;
-    }
-
-    .blueprint-code {
-      font-family: var(--mono); font-size: 0.75rem;
-      line-height: 1.8; color: var(--text-muted); white-space: pre;
-    }
-    .blueprint-code .node { color: var(--text); font-weight: 700; }
-    .blueprint-code .accent { color: var(--accent); }
-    .blueprint-code .green { color: var(--green); }
-    .blueprint-code .red { color: var(--red); }
-    .blueprint-code .dim { color: var(--text-dark); }
-
-    /* POLICIES (COMPLIANCE DOCUMENT LAYOUT) */
-    .policies-list {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.5rem;
-    }
-
-    .policy-card {
-      border: 1px solid var(--border);
-      padding: 2.5rem;
-      background: var(--bg);
-      transition: border-color 0.15s, background-color 0.15s;
-    }
-    .policy-card:hover {
-      border-color: var(--accent);
-      background: var(--surface);
-    }
-
-    .policy-code {
-      font-family: var(--mono); font-size: 0.7rem;
-      color: var(--accent); margin-bottom: 1.5rem;
-      display: block; font-weight: 700;
-    }
-
-    .policy-card h3 {
-      font-size: 1.1rem; font-weight: 700; text-transform: uppercase;
-      margin-bottom: 0.8rem; letter-spacing: -0.02em;
-    }
-
-    .policy-card p {
-      font-size: 0.85rem; color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    /* INSTALLATION (STEP-BY-STEP FLOW) */
-    .install-layout {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4rem;
-      align-items: start;
-    }
-
-    .steps-container {
-      border-top: 1px solid var(--border-bright);
-    }
-
-    .step-item {
-      padding: 1.5rem 0;
-      border-bottom: 1px solid var(--border);
-      display: flex; gap: 2rem;
-    }
-
-    .step-number {
-      font-family: var(--mono); font-size: 0.8rem; color: var(--accent);
-      font-weight: 700;
-    }
-
-    .step-title {
-      font-size: 1rem; font-weight: 700; text-transform: uppercase;
-      margin-bottom: 0.3rem;
-    }
-
-    .step-desc {
-      font-size: 0.85rem; color: var(--text-muted);
-    }
-
-    .terminal-container {
-      border: 1px solid var(--border-bright);
-      background: #000;
-    }
-
-    .terminal-body {
-      padding: 2rem;
-      font-family: var(--mono); font-size: 0.75rem;
-      line-height: 1.8; color: var(--text-muted);
-    }
-    .terminal-body .cmd { color: var(--text); }
-    .terminal-body .cmt { color: var(--text-dark); }
-    .terminal-body .success { color: var(--green); font-weight: 700; }
-    .terminal-body .fail { color: var(--red); font-weight: 700; }
-
-    /* CTA (TACTICAL ACTION CARD) */
-    .cta-container {
-      border: 1px solid var(--border-bright);
-      background: var(--surface);
-      padding: 5rem 3rem;
-      text-align: center;
-      position: relative;
-    }
-    
-    .cta-container h2 {
-      margin-bottom: 1rem;
-    }
-
-    .cta-container p {
-      font-family: var(--mono); font-size: 0.9rem;
-      color: var(--text-muted); margin-bottom: 2.5rem;
-    }
-
-    /* FOOTER */
-    footer {
-      padding: 3rem 3.5rem;
-      border-top: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--bg);
-    }
-
-    footer p { font-family: var(--mono); font-size: 0.7rem; color: var(--text-dark); }
-    footer a { color: var(--text-muted); text-decoration: none; font-family: var(--mono); font-size: 0.7rem; transition: color 0.1s; }
-    footer a:hover { color: var(--accent); }
-    .footer-links { display: flex; gap: 2rem; }
-
-    /* RESPONSIVENESS */
-    @media (max-width: 1024px) {
-      .hero { grid-template-columns: 1fr; }
-      .hero-left { border-right: none; border-bottom: 1px solid var(--border); padding: 4rem 2rem; }
-      .hero-right { padding: 4rem 2rem; }
-      .section-header { grid-template-columns: 1fr; gap: 1rem; }
-      .why-layout { grid-template-columns: 1fr; gap: 3rem; }
-      .stack-layer { grid-template-columns: 50px 1.5fr 1fr; gap: 1rem; }
-      .stack-desc { display: none; }
-      .policies-list { grid-template-columns: 1fr 1fr; }
-      .install-layout { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 768px) {
-      nav { padding: 0 1.25rem; height: 58px; }
-      nav .nav-links li:not(.nav-li-gh) { display: none; }
-      nav .nav-logo { font-size: 0.72rem; gap: 0.55rem; }
-      nav .nav-logo img { height: 18px; }
-      section { padding: 4rem 1.25rem; }
-      .hero { grid-template-columns: 1fr; }
-      .hero-left { padding: 4rem 1.25rem 2rem; border-right: none; border-bottom: 1px solid var(--border); }
-      .hero-right { padding: 1.5rem 1.25rem 2.25rem; }
-      .hero-logo { max-width: min(86vw, 420px); }
-      h1 { font-size: clamp(2.2rem, 11vw, 4rem); }
-      .hero-sub { font-size: 0.98rem; }
-      .hero-actions { width: 100%; }
-      .hero-actions a { flex: 1 1 100%; justify-content: center; }
-      .install-box { flex-direction: column; align-items: flex-start; gap: 0.7rem; padding: 0.8rem 0.9rem; max-width: 100%; }
-      .install-box .cmd { word-break: break-word; }
-      .policies-list { grid-template-columns: 1fr; }
-      .stack-layer { grid-template-columns: 1fr; gap: 0.8rem; padding: 1.5rem 0.5rem; }
-      .stack-num { margin-bottom: 0.2rem; }
-      .threat-row { grid-template-columns: 1fr; }
-      .threat-col:first-child { border-right: none; border-bottom: 1px solid var(--border); }
-      footer { flex-direction: column; gap: 1.5rem; align-items: flex-start; padding: 3rem 1.25rem; }
-    }
-
-    @media (max-width: 420px) {
-      .nav-gh { padding: 0.38rem 0.65rem; }
-      .utility-bar { right: 0.5rem; left: 0.5rem; justify-content: center; }
-      .utility-btn { flex: 1 1 0; min-width: 0; text-align: center; }
-      .btn-primary, .btn-ghost { width: 100%; justify-content: center; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fortress in a Box: Kubernetes security for NGOs, journalists and activists</title>
+<meta name="description" content="A free, open-source security setup for Kubernetes. One command installs policies, runtime detection, self-healing from Git and alerts.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fortress in a Box: Kubernetes security for NGOs, journalists and activists">
+<meta property="og:description" content="One command installs policies, runtime detection, self-healing from Git and alerts. Free and open source.">
+<meta property="og:url" content="https://www.fortressinabox.dev/">
+<meta property="og:image" content="https://www.fortressinabox.dev/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fortress in a Box: Kubernetes security for NGOs, journalists and activists">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.fortressinabox.dev/share.jpg">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="img/turtle.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f5f8fc">
+<link rel="canonical" href="https://www.fortressinabox.dev/">
+<meta name="google-site-verification" content="9T88klh6OoBFpb9XppHgQVgXJfUip1a9AUFfHi59wxE">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DTP6H3JY0L"></script>
+<script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-DTP6H3JY0L');</script>
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #f5f8fc; --p-surface: #e8f0f9; --p-ink: #052044; --p-muted: #586c87;
+  --p-accent: #0876d3; --p-accent-ink: #ffffff; --p-action: #0876d3; --p-action-ink: #ffffff;
+  --p-inv-bg: #052044; --p-inv-surface: #142d50; --p-inv-ink: #f5f8fc; --p-inv-muted: #92a0b3;
+  --p-inv-accent: #f5f8fc; --p-inv-accent-ink: #052044; --p-inv-action: #f5f8fc; --p-inv-action-ink: #052044;
+  --font-display: "Manrope", system-ui, sans-serif;
+  --font-text: "Manrope", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --ly-scale: 0.97;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/iris-opens/moment.js">
+<style>
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  .nav__link[aria-current="location"]::after { content: ""; position: absolute; left: var(--s-3); right: var(--s-3); bottom: -2px; height: 2px; border-radius: 2px; background: var(--accent); }
+  .nav__link[aria-current="location"] { color: var(--accent); }
+  /* page CSS: only what sits inside a visual */
+  .nav__logo { white-space: nowrap; }
+  .nav__logo img { height: 30px; }
+    .show-s { display: none; }
+  @media (max-width: 639px) { .nav:not(.is-open) .hide-s { display: none; } .nav:not(.is-open) .show-s { display: inline; } .hero--centred .pill { display: none; } }
+  .lang { font: 500 14px/1 var(--font-text); border: 0; background: none; color: var(--ink); cursor: pointer; padding: 8px; }
+  .h1-turtle { display: inline-block; height: .9em; width: auto; vertical-align: -.12em; margin-right: .12em; }
+  .nw { white-space: nowrap; }
+
+  /* the Fortress terminal: the logo's navy, used in every terminal on the page */
+  .term-win { background: #0a1f3d; color: #e6eef8; border-radius: 14px; text-align: left;
+              box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 40px 80px -36px rgb(5 32 68 / .75); }
+  .term-win__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 16px; font: 500 13px/1 var(--font-text);
+                   color: #9fb3cc; border-bottom: 1px solid rgb(255 255 255 / .08); }
+  .term-win__bar b { color: #e6eef8; font-weight: 500; } .term-win__bar .sp { flex: 1; }
+  .term-win__dots { display: flex; gap: 6px; } .term-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #2a4266; }
+  .term { font-family: var(--font-mono); font-size: 13.5px; line-height: 1.8; color: #d7e2f0; padding: 18px 22px 22px; white-space: pre-wrap; }
+  .term .p { color: #5fb3ff; } .term .ok { color: #4ade80; } .term .no { color: #ff8a8a; } .term .dim { color: #8ea3bf; } .term .hd { color: #9fd0ff; } .term .warn { color: #fcd34d; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero .term > div { animation: term-in .45s cubic-bezier(.2,.7,.2,1) both; }
+    .hero .term > div:nth-child(1) { animation-delay: .5s; } .hero .term > div:nth-child(2) { animation-delay: 1s; }
+    .hero .term > div:nth-child(3) { animation-delay: 1.35s; } .hero .term > div:nth-child(4) { animation-delay: 1.7s; }
+    .hero .term > div:nth-child(5) { animation-delay: 2.05s; } .hero .term > div:nth-child(6) { animation-delay: 2.4s; }
+    @keyframes term-in { from { opacity: 0; transform: translateY(4px); } }
+  }
+  .term .row { display: grid; grid-template-columns: 112px 1fr; white-space: normal; }
+  @media (max-width: 639px) { .term { font-size: 11px; padding: 14px; } .term .row { grid-template-columns: 76px 1fr; } }
+
+  /* the terminal-run fragment and the window in the Fortress navy */
+  .app .ui-term { --fx-bg: #0a1f3d; --fx-surface: #0f2a50; --fx-ink: #e6eef8; --fx-muted: #8ea3bf; --fx-accent: #5fb3ff; }
+
+  /* app frame (sections-library.md, app-frame) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  .app > .app__pane--open { background: #0a1f3d; }
+  .app > .app__pane--open::after { background: linear-gradient(transparent, #0a1f3d); }
+  .app > .app__pane--open .ui-term { height: 100%; border-radius: 0; }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+
+  /* the 515,000 figure */
+  .figure-xl { margin: var(--s-7) 0 0; font: var(--display-weight) clamp(64px, 8.4vw, 124px)/0.9 var(--font-display); letter-spacing: var(--display-tracking-xl); color: var(--accent); }
+  .why-figure__line { margin: var(--s-3) 0 0; }
+  .why-term { align-self: start; }
+  .why-figure__line sup a { padding: 0 3px; }
+  .why-figure__line sup a:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; border-radius: 3px; }
+  .why-term .term { font-size: 14px; }
+  @media (max-width: 639px) { .why-term .term { font-size: 11px; } }
+
+  /* diagram band and the four layers */
+  #how .dg-band { --p-h: 400px; height: var(--p-h); margin-top: var(--s-7); }
+  #how .layers { margin-top: var(--s-7); }
+  #how .layers h3 { font: 500 var(--t-card)/1.3 var(--font-text); display: flex; align-items: center; gap: 10px; margin: 0 0 var(--s-2); }
+  #how .layers h3 img { width: 24px; height: 24px; object-fit: contain; }
+  #how .layers p { margin: 0; }
+  .hero--centred .hero__lead { color: var(--ink); }
+  @media (max-width: 639px) { #how .dg-band { --p-h: 300px; } }
+
+  /* rejection cards */
+  .stops { margin: var(--s-6) 0 0; display: grid; gap: var(--s-4); }
+  .stops dt { font-weight: 600; }
+  .stops dd { margin: 2px 0 0; }
+
+  /* split frames */
+  .frame--term > .term-win.piece { width: 100%; }
+  .frame--term { --ratio: 0px; align-self: start; }
+  .frame .term-win.piece .term { font-size: 12.5px; }
+  @media (max-width: 639px) { .frame .term-win.piece .term { font-size: 10.5px; padding: 14px; } }
+
+  /* the alert, drawn as Discord shows it */
+  .alert-pair { display: flex; gap: 24px; align-items: center; width: 100%; max-width: 1080px; }
+  .alert-win { flex: 1 1 58%; min-width: 0; background: #313338; color: #dbdee1; border-radius: 12px; padding: 18px 20px 22px; text-align: left;
+               box-shadow: 0 0 0 1px rgb(255 255 255 / .06), 0 40px 80px -36px rgb(5 32 68 / .6); font: 400 14px/1.4 var(--font-text); }
+  .alert-win__head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .alert-win__av { width: 32px; height: 32px; border-radius: 50%; background: #5865f2; flex: none; }
+  .alert-win__name { font-weight: 600; color: #f2f3f5; } .alert-win__app { background: #5865f2; color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 3px; }
+  .alert-win__time { color: #949ba4; font-size: 12px; }
+  .alert-embed { background: #2b2d31; border-left: 4px solid #e67e22; border-radius: 4px; padding: 10px 14px 14px; }
+  .alert-embed__desc { margin: 0 0 10px; color: #dbdee1; }
+  .alert-embed__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr); gap: 8px 14px; }
+  .alert-embed__grid b { display: block; color: #f2f3f5; font-size: 13px; font-weight: 600; }
+  .alert-embed__grid code { display: block; margin-top: 3px; background: #1e1f22; border-radius: 4px; padding: 4px 6px; font: 12px/1.4 var(--font-mono); color: #dbdee1; overflow-wrap: anywhere; }
+  .alert-embed__grid .rb code { color: #8ec5ff; font-size: 11.5px; }
+  .rb-card { flex: 1 1 42%; min-width: 0; background: #fff; color: var(--ink); border-radius: 12px; padding: 22px 24px; text-align: left; box-shadow: 0 0 0 1px rgb(5 32 68 / .08), 0 30px 60px -30px rgb(5 32 68 / .45); font: 400 14px/1.55 var(--font-text); }
+  .rb-card__url { font: 12px/1 var(--font-mono); color: var(--muted); margin-bottom: 12px; }
+  .rb-card h4 { margin: 0 0 10px; font: 500 18px/1.3 var(--font-display); }
+  .rb-card p { margin: 0 0 8px; } .rb-card b { font-weight: 600; }
+  @media (max-width: 1023px) { .rb-card { display: none; } }
+  @media (max-width: 639px) { .alert-embed__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* install steps */
+  #install .panel { --p-h: 200px; }
+  #install .cmd { position: absolute; left: 24px; right: 24px; top: 32px; }
+  #install .cmd .term { font-size: 13px; }
+  @media (max-width: 639px) { #install .card > p { display: none; } #install .panel { --p-h: 120px; } #install .cmd { top: 20px; left: 16px; right: 16px; } }
+
+  #faq .faq > .faq__item { padding-block: 40px; }
+  #faq .faq > .faq__item:first-child { padding-top: 0; }
+  @media (max-width: 639px) { #faq .faq > .faq__item { padding-block: var(--s-4); } }
+  .faq-turtle { display: block; width: min(320px, 70%); height: auto; margin-top: var(--s-7); }
+  .faq-turtle { width: min(400px, 80%); }
+  @media (max-width: 1023px) { .faq-turtle { width: 140px; margin-top: var(--s-5); } }
+  /* creator */
+  #creator .facts { display: grid; gap: var(--s-2); margin: var(--s-5) 0; }
+  #creator .facts__label { font: 500 13px/1 var(--font-text); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  #creator .links { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); }
+  #creator .frame--photo img { width: 100%; height: 100%; object-fit: cover; object-position: 35% 40%; }
+</style>
 </head>
 <body>
-
-<nav>
-  <a href="#" class="nav-logo">
-    <img src="fortess-turtle.png" alt="Logo">
-    FORTRESS in a BOX
-  </a>
-  <ul class="nav-links">
-    <li><a href="#why" data-i18n="navWhy">[01] WHY</a></li>
-    <li><a href="#layers" data-i18n="navStack">[02] STACK</a></li>
-    <li><a href="#threats" data-i18n="navThreats">[03] THREATS</a></li>
-    <li><a href="#install" data-i18n="navDeploy">[04] DEPLOY</a></li>
-    <li class="nav-li-gh">
-      <a href="https://github.com/JoseLorenzana272/fortress-in-a-box" target="_blank" rel="noopener" class="nav-gh">
-        GITHUB
-      </a>
-    </li>
-  </ul>
-</nav>
-
-<main>
-  <!-- HERO SECTION -->
-  <section class="hero" style="padding:0;">
-    <div class="hero-left">
-      <div class="hero-badge" data-i18n="statusBadge">[STATUS // OPEN_SOURCE MIT]</div>
-      <h1 data-i18n="heroTitle">Enterprise security for those who protect others</h1>
-      <p class="hero-sub" data-i18n="heroSubtitle">
-        The same Kubernetes security infrastructure used by Fortune 500 companies —
-        free, open source, and deployed in a single command. Built specifically for journalists,
-        activists, and human rights organizations.
-      </p>
-      <div class="hero-actions">
-        <a href="#install" class="btn-primary" data-i18n="heroPrimaryBtn">DEPLOY NOW →</a>
-        <a href="https://github.com/JoseLorenzana272/fortress-in-a-box" target="_blank" rel="noopener" class="btn-ghost" data-i18n="heroSecondaryBtn">
-          VIEW SOURCE
-        </a>
-      </div>
-      <div class="install-box">
-        <span><span class="dollar">$ </span><span class="cmd">git clone --branch v2.1.0 github.com/JoseLorenzana272/fortress-in-a-box && ./install.sh</span></span>
-        <button class="copy-btn" onclick="copyInstall(this)">
-          COPY
-        </button>
-      </div>
+<!-- type: software
+     deal: hero centred, nav nav-centre (nav-cards dealt; no photographs for its cards, sections.md section 2),
+     close close-type, footer footer-dark, rhythm dark-band (space dealt; iris-opens needs its section on a new ground),
+     buttons solid, mark: the client's logo (the turtle)
+     palette: the client's own colours from the logo (cool-grey-cobalt dealt; its cobalt clashed with the logo's blue);
+     type: manrope (epilogue dealt; its sharp condensed forms clashed with the logo's rounded letters)
+     effect: painterly-landscape in the hero window; card ground soft-light-bars
+     moments: iris-opens on #how (the dark band) -->
+<header class="nav nav--centre">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top" data-i18n="skip">Skip to content</a>
+    <a class="nav__logo" href="#top"><img src="img/turtle.svg" alt="" width="35" height="30">Fortress in a Box</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#why" data-i18n="nav.why">Why</a></div>
+      <div class="nav__item"><a class="nav__link" href="#learning" data-i18n="nav.learning">Learning mode</a></div>
+      <div class="nav__item"><a class="nav__link" href="#how" data-i18n="nav.how">How it works</a></div>
+      <div class="nav__item"><a class="nav__link" href="#alerts" data-i18n="nav.alerts">Alerts</a></div>
+      <div class="nav__item"><a class="nav__link" href="#creator" data-i18n="nav.creator">Creator</a></div>
+    </nav>
+    <div class="nav__actions">
+      <button class="nav__link lang" type="button" data-lang-toggle aria-label="Leer en español">ES</button>
+      <a class="btn btn--primary" href="#install"><span class="hide-s" data-i18n="cta">Install Fortress</span><span class="show-s" data-i18n="cta.short">Install</span></a>
     </div>
-    <div class="hero-right">
-      <img src="FortressLogo-vertical.png" alt="Fortress Core Turtle Image" class="hero-logo">
-    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#exceptions"><span>Fortress 2.2</span><span class="muted" data-i18n="hero.pill">Room for tools that need privileges</span></a>
+        <h1 id="hero-h" aria-label="Kubernetes security for NGOs, journalists and activists"><span class="nw"><img class="h1-turtle" src="img/turtle.svg" alt="" width="79" height="68"><span data-i18n="hero.h1a">Kubernetes</span></span> <span data-i18n="hero.h1b">security for NGOs, journalists and activists</span></h1>
+        <p class="hero__lead" data-i18n="hero.lead">One command installs 9 policies, runtime detection, self-healing from Git and alerts. Free and open source, under the MIT licence.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#install" data-i18n="cta">Install Fortress</a><a class="btn btn--secondary" href="https://github.com/JoseLorenzana272/fortress-in-a-box" data-i18n="cta.github">See the code on GitHub</a></div>
+      </div>
+      <div class="hero__window" data-fx="painterly-landscape" data-fx-seed="7" data-fx-palette='{"accent":"#0876d3","surface":"#cfe3f7","muted":"#5fa8ec"}' role="img" aria-label="The fortress status command on a protected cluster: enforce mode, 9 of 9 policies ready, no violations">
+        <div class="ui ly-piece term-win" aria-hidden="true">
+          <div class="term-win__bar"><span class="term-win__dots"><i></i><i></i><i></i></span><b>fortress status</b><span class="sp"></span><span>enforce mode</span></div>
+          <div class="term"><div><span class="p">$</span> fortress status</div><div class="row" data-step><span class="dim">Mode</span><span><span class="ok">ENFORCE</span>  (9 policies block)</span></div><div class="row" data-step><span class="dim">Guard</span><span><span class="ok">✓</span> Synced / Healthy · unchanged</span></div><div class="row" data-step><span class="dim">Policies</span><span><span class="ok">✓</span> 9/9 ready</span></div><div class="row" data-step><span class="dim">Falco</span><span><span class="ok">✓</span> running</span></div><div class="row" data-step><span class="dim">Audit</span><span class="hd">10 of 10 workloads compliant · 0 violations</span></div></div>
+        </div>
+      </div>
+    </div></div>
   </section>
 
-  <!-- WHY SECTION -->
-  <section id="why">
-    <div class="section-header">
-      <div>
-        <span class="section-meta">[SECTION 01 / THREAT INTEL]</span>
-        <h2>NGOs get hacked.<br>Constantly.</h2>
-      </div>
-      <div>
-        <p class="section-desc">This is not theoretical. These are real operations targeting critical entities with life-or-death consequences.</p>
-      </div>
-    </div>
+  <section class="section" id="why" aria-labelledby="why-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <h2 id="why-h" data-i18n="why.h2">Built for teams without a security team</h2>
+          <p class="t-lead" style="margin-top: var(--s-5)" data-i18n="why.p">Organizations that defend people are attacked like any company, but rarely have anyone to run security. Fortress puts the same defenses large companies use within reach of a small team.</p>
+          <p class="figure-xl" aria-hidden="true">515,000</p>
+          <p class="why-figure__line" data-i18n="why.fig">people had their data exposed when the Red Cross was attacked in 2022.<sup><a href="#fn1">1</a></sup></p>
+        </div>
+        <div class="why-term span-6 start-7" data-visual role="img" aria-label="install.sh finds the existing workloads and suggests learning mode">
+          <div class="ui term-win" aria-hidden="true">
+            <div class="term-win__bar"><span class="term-win__dots"><i></i><i></i><i></i></span><b>install.sh</b><span class="sp"></span><span>first run</span></div>
+            <div class="term"><span class="p">$</span> ./install.sh
+Install the 'fortress' command so you can
+run it from anywhere? [<span>Y/n</span>] <span class="hd">y</span>
 
-    <div class="why-layout">
-      <div class="intel-feed">
-        <div class="incident">
-          <div class="incident-meta">
-            <span>Red Cross</span>
-            <span>Breach // 2022</span>
+Found 10 existing workloads in this cluster.
+Start in learning mode? Policies will only
+warn, so nothing breaks while you fix them.
+[<span>Y/n</span>] <span class="hd">y</span>
+
+<span class="ok">[<span>✓</span>]</span> Falco installed. Runtime monitoring active.
+<span class="ok">[<span>✓</span>]</span> ArgoCD installed. GitOps active.</div>
           </div>
-          <h3>515,000+ Records Stolen</h3>
-          <p>The "Restoring Family Links" program was compromised, shutting down humanitarian workflows designed to reunite missing relatives in conflict zones.</p>
-        </div>
-        <div class="incident">
-          <div class="incident-meta">
-            <span>Amnesty International</span>
-            <span>Breach // 2022</span>
-          </div>
-          <h3>State-Sponsored Intrusion</h3>
-          <p>An organization dedicated to exposing human rights abuses was itself monitored and compromised by highly funded threat actors.</p>
-        </div>
-        <div class="incident">
-          <div class="incident-meta">
-            <span>Bellingcat</span>
-            <span>Ongoing Target</span>
-          </div>
-          <h3>Persistent Harassment</h3>
-          <p>The investigative team exposing international war crimes faces continuous cyber espionage aimed at burning sources and deleting archives.</p>
-        </div>
-      </div>
-
-      <div class="why-sidebar">
-        <div>
-          <div class="why-stat">$0</div>
-          <p class="why-context">The average dedicated security budget for a standard civil society organization. In contrast, hostile state actors deploy millions in cyber weaponry.</p>
-        </div>
-        <blockquote class="why-callout">
-          "Small team, critical datasets, zero margin for error. Fortress is designed to close the asymmetric defense gap."
-        </blockquote>
-      </div>
-    </div>
-  </section>
-
-  <!-- LAYERS STACK SECTION -->
-  <section id="layers">
-    <div class="section-header">
-      <div>
-        <span class="section-meta">[SECTION 02 / ARCHITECTURE]</span>
-        <h2>Defense in Depth</h2>
-      </div>
-      <div>
-        <p class="section-desc">Four decoupled operational layers. Each layer isolates and catches whatever threats bypass the previous boundaries.</p>
-      </div>
-    </div>
-
-    <div class="stack-container">
-      <div class="stack-layer">
-        <span class="stack-num">[L_01]</span>
-        <span class="stack-title">CI/CD Scanning</span>
-        <p class="stack-desc">Every single container image is automatically audited for CVEs before it reaches the pipeline. Build fails on high vulnerabilities.</p>
-        <span class="stack-tag">Trivy Engine</span>
-      </div>
-      <div class="stack-layer">
-        <span class="stack-num">[L_02]</span>
-        <span class="stack-title">Admission Control</span>
-        <p class="stack-desc">Validates requests to the K8s API against highly strict security profiles. Rejects misconfigured manifests prior to deployment.</p>
-        <span class="stack-tag">Kyverno Guard</span>
-      </div>
-      <div class="stack-layer">
-        <span class="stack-num">[L_03]</span>
-        <span class="stack-title">Runtime Auditing</span>
-        <p class="stack-desc">Monitors system calls and behaviors directly inside the kernels of active containers. Instantly flags shell spawns or privilege elevation.</p>
-        <span class="stack-tag">Falco Daemon</span>
-      </div>
-      <div class="stack-layer">
-        <span class="stack-num">[L_04]</span>
-        <span class="stack-title">GitOps Recovery</span>
-        <p class="stack-desc">Maintains Git as the strict state of truth. Restores deleted or weakened defenses from Git within seconds.</p>
-        <span class="stack-tag">ArgoCD Core</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- THREATS TABLE SECTION -->
-  <section id="threats">
-    <div class="section-header">
-      <div>
-        <span class="section-meta">[SECTION 03 / MITIGATION MATRIX]</span>
-        <h2>Active Threat Coverage</h2>
-      </div>
-      <div>
-        <p class="section-desc">Practical security solutions matching real exploitation scenarios. Straightforward verification with zero security-theater.</p>
-      </div>
-    </div>
-
-    <div class="threat-terminal">
-      <div class="terminal-header">
-        <span class="terminal-title">Active Security Assertions // Matrix</span>
-        <div class="terminal-dot"></div>
-      </div>
-      <div class="threat-row">
-        <div class="threat-col hdr">Vector / Attack Vector</div>
-        <div class="threat-col hdr">Fortress Handling Protocol</div>
-      </div>
-      <div class="threat-row">
-        <div class="threat-col">An attacker executes a shell inside a container</div>
-        <div class="threat-col">// DETECTED: Falco registers system call, triggers instant Discord Alert</div>
-      </div>
-      <div class="threat-row">
-        <div class="threat-col">A pod is scheduled to execute with root privileges</div>
-        <div class="threat-col">// BLOCKED: Kyverno admission controller rejects the configuration</div>
-      </div>
-      <div class="threat-row">
-        <div class="threat-col">An image containing critical CVSS vulnerabilities is pushed</div>
-        <div class="threat-col">// TERMINATED: Trivy halts the CI/CD pipeline build phase immediately</div>
-      </div>
-      <div class="threat-row">
-        <div class="threat-col">Unmanaged users delete crucial security constraints</div>
-        <div class="threat-col">// RESTORED: ArgoCD reconciles and self-heals state from git source</div>
-      </div>
-      <div class="threat-row">
-        <div class="threat-col">Mutable image tags (e.g. :latest) are specified</div>
-        <div class="threat-col">// REJECTED: Admission engine mandates pinned version tags or SHA256 digests</div>
-      </div>
-      <div class="threat-row">
-        <div class="threat-col">Container host namespace exploitation attempt</div>
-        <div class="threat-col">// IMMUNIZED: HostNetwork, HostPID and HostIPC access are strictly forbidden</div>
-      </div>
-      <div class="threat-row">
-        <div class="threat-col">Privileged debug container attached to a running app</div>
-        <div class="threat-col">// REJECTED: Debug containers must be non-root, read-only and unprivileged</div>
-      </div>
-      <div class="threat-row">
-        <div class="threat-col">Container requests root powers piece by piece (e.g. SYS_ADMIN)</div>
-        <div class="threat-col">// REJECTED: Added Linux capabilities and privilege escalation are forbidden</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- BLUEPRINT DATA FLOW SECTION -->
-  <section>
-    <div class="section-header">
-      <div>
-        <span class="section-meta">[SECTION 04 / DATAFLOW MAP]</span>
-        <h2>Automated Pipeline</h2>
-      </div>
-      <div>
-        <p class="section-desc">Fully declarative architecture. No state is configured manually after executing the primary script.</p>
-      </div>
-    </div>
-
-    <div class="blueprint-wrapper">
-      <div class="blueprint-code"><span class="accent">[GitHub Repository]</span> <span class="dim">← strictly declared state</span>
-        <span class="dim">│</span>
-        <span class="dim">▼</span>
-<span class="node">[GitHub Actions Engine]</span>
-    <span class="dim">├──</span> pipeline builds images
-    <span class="dim">├──</span> <span class="red">[trivy vulnerability scan]</span>  <span class="dim">── fails build if CVEs detected</span>
-    <span class="dim">├──</span> safe images pushed to GHCR
-    <span class="dim">└──</span> declarative manifest updated
-        <span class="dim">│</span>
-        <span class="dim">▼</span>
-<span class="accent">[ArgoCD Core Engine]</span> <span class="dim">← compares live vs git every 180s, self-heals</span>
-        <span class="dim">│</span>
-        <span class="dim">▼</span>
-<span class="green">[Target Kubernetes Cluster]</span>
-    <span class="dim">├──</span> <span class="green">[Kyverno Admission Control]</span> <span class="dim">── blocks unsafe runtimes</span>
-    <span class="dim">├──</span> <span class="accent">[Falco Runtime Daemon]</span>     <span class="dim">── flags live threats</span>
-    <span class="dim">│      └──</span> Falcosidekick        <span class="dim">→ Discord alerts</span>
-    <span class="dim">└──</span> <span class="node">[Grafana Dashboards]</span>        <span class="dim">── analytical visualization</span></div>
-    </div>
-  </section>
-
-  <!-- POLICIES COMPLIANCE SECTION -->
-  <section>
-    <div class="section-header">
-      <div>
-        <span class="section-meta">[SECTION 05 / COMPLIANCE RULES]</span>
-        <h2>Enforced Security Directives</h2>
-      </div>
-      <div>
-        <p class="section-desc">Kyverno-enforced rules mapped straight to global Kubernetes hardening standards. Platform namespaces are isolated from user workloads.</p>
-      </div>
-    </div>
-
-    <div class="policies-list">
-      <div class="policy-card">
-        <span class="policy-code">RULE_01 // SECURE_UID</span>
-        <h3>disallow-root-user</h3>
-        <p>Forces non-root identity within the container runtimes. Neutering standard root-based escape vectors entirely.</p>
-      </div>
-      <div class="policy-card">
-        <span class="policy-code">RULE_02 // SYSTEM_KERNEL</span>
-        <h3>disallow-privileged</h3>
-        <p>Restricts root access onto host hardware namespaces, denying containerized applications direct hardware kernel control.</p>
-      </div>
-      <div class="policy-card">
-        <span class="policy-code">RULE_03 // DIGEST_LOCK</span>
-        <h3>disallow-latest-tag</h3>
-        <p>Blocks mutable container tags. Forces pinned, predictable deployment artifacts protecting against upstream supply-chain shifts.</p>
-      </div>
-      <div class="policy-card">
-        <span class="policy-code">RULE_04 // DOS_SHIELD</span>
-        <h3>require-limits</h3>
-        <p>Enforces explicit limits on host CPU and memory consumption. Defends cluster against hypervisor starvation and denial of service.</p>
-      </div>
-      <div class="policy-card">
-        <span class="policy-code">RULE_05 // IMMUTABLE_FS</span>
-        <h3>readonly-root-fs</h3>
-        <p>Forces container storage to be strictly read-only at the system level. Prevents arbitrary payload injection and persistent file manipulation.</p>
-      </div>
-      <div class="policy-card">
-        <span class="policy-code">RULE_06 // NET_ISOLATION</span>
-        <h3>disallow-host-net</h3>
-        <p>Disables direct access from container space to the raw host network interface. Negates packet sniffing and lateral cluster traversal.</p>
-      </div>
-      <div class="policy-card">
-        <span class="policy-code">RULE_07 // PROC_ISOLATION</span>
-        <h3>disallow-host-namespaces</h3>
-        <p>Blocks sharing the host PID and IPC namespaces. Containers cannot see or signal host processes or read host shared memory.</p>
-      </div>
-      <div class="policy-card">
-        <span class="policy-code">RULE_08 // DEBUG_GUARD</span>
-        <h3>secure-ephemeral-containers</h3>
-        <p>Debug containers added with kubectl debug must be pinned, non-root, read-only, unprivileged and cannot mount the app's volumes. Closes a side door into running workloads.</p>
-      </div>
-      <div class="policy-card">
-        <span class="policy-code">RULE_09 // CAP_LOCK</span>
-        <h3>disallow-capabilities</h3>
-        <p>Containers cannot add Linux capabilities like SYS_ADMIN or escalate to root through setuid binaries. Only NET_BIND_SERVICE is allowed.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- LEARNING MODE SECTION -->
-  <section id="learning">
-    <div class="section-header">
-      <div>
-        <span class="section-meta">[SECTION 06 / LEARNING MODE]</span>
-        <h2>Learn First, Then Enforce</h2>
-      </div>
-      <div>
-        <p class="section-desc">Already running apps? Start in learning mode: Fortress shows every problem and how to fix it, without breaking anything. Switch to enforce when you are ready.</p>
-      </div>
-    </div>
-
-    <div class="install-layout">
-      <div class="steps-container">
-        <div class="step-item">
-          <span class="step-number">[LEARN]</span>
-          <div>
-            <h3 class="step-title">Learning Mode</h3>
-            <p class="step-desc">Insecure workloads are allowed, but every deploy shows a warning that names the container and the line to change.</p>
-          </div>
-        </div>
-        <div class="step-item">
-          <span class="step-number">[AUDIT]</span>
-          <div>
-            <h3 class="step-title">One Report, Every Problem</h3>
-            <p class="step-desc"><code style="font-family:var(--mono);">fortress audit report</code> lists what does not meet the policies across the cluster, with instructions to fix each one.</p>
-          </div>
-        </div>
-        <div class="step-item">
-          <span class="step-number">[ENFORCE]</span>
-          <div>
-            <h3 class="step-title">Safe Switch to Enforce</h3>
-            <p class="step-desc"><code style="font-family:var(--mono);">fortress mode enforce</code> refuses while any app would stop working after a restart. Debug containers, namespace isolation and Falco stay active in both modes.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="terminal-container" style="min-width:0;">
-        <div class="terminal-header">
-          <span class="terminal-title">fortress CLI</span>
-          <div class="terminal-dot"></div>
-        </div>
-        <div class="terminal-body" style="white-space:pre; overflow-x:auto;">$ <span class="cmd">fortress audit report</span>
-
-<span class="cmt">Workload   Policy               Status</span>
-wordpress  disallow-latest-tag  <span class="fail">FAIL</span>
-wordpress  require-limits       <span class="fail">FAIL</span>
-
-<span class="cmt">How to fix:</span>
- • Use a pinned image (nginx:1.27)
- • Set resources.limits.cpu/memory
-
-$ <span class="cmd">fortress mode enforce</span>
-<span class="fail">1 app would break. Nothing changed.</span>
-
-<span class="cmt"># fix, redeploy, then:</span>
-$ <span class="cmd">fortress mode enforce</span>
-<span class="success">✓ Enforce mode is active.</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- INSTALLATION SECTION -->
-  <section id="install">
-    <div class="section-header">
-      <div>
-        <span class="section-meta">[SECTION 07 / DEPLOYMENT]</span>
-        <h2>Setup Instructions</h2>
-      </div>
-      <div>
-        <p class="section-desc">Deploy a hardened infrastructure in under five minutes. No custom configuration templates required.</p>
-      </div>
-    </div>
-
-    <div class="install-layout">
-      <div class="steps-container">
-        <div class="step-item">
-          <span class="step-number">[01]</span>
-          <div>
-            <h3 class="step-title">Prerequisites Validation</h3>
-            <p class="step-desc">Verify active access onto a running Kubernetes instance configured with <code style="font-family:var(--mono);">kubectl</code> and <code style="font-family:var(--mono);">helm</code> v3+.</p>
-          </div>
-        </div>
-        <div class="step-item">
-          <span class="step-number">[02]</span>
-          <div>
-            <h3 class="step-title">Clone Target Repository</h3>
-            <p class="step-desc">Download and clone the Fortress codebase locally onto your terminal workspace.</p>
-          </div>
-        </div>
-        <div class="step-item">
-          <span class="step-number">[03]</span>
-          <div>
-            <h3 class="step-title">Execute Interactive Installer</h3>
-            <p class="step-desc">Initialize the interactive automation script. The setup engine will request your target Git repo config, optional alerts configurations, system passwords, and whether to start in learning or enforce mode.</p>
-          </div>
-        </div>
-        <div class="step-item">
-          <span class="step-number">[04]</span>
-          <div>
-            <h3 class="step-title">Operational Validation</h3>
-            <p class="step-desc">Secure tunnels map directly to control portals (Grafana dashboard, ArgoCD, and Falcosidekick runtime view).</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="terminal-container">
-        <div class="terminal-header">
-          <span class="terminal-title">Standard Execution Shell</span>
-          <div class="terminal-dot"></div>
-        </div>
-        <div class="terminal-body">
-          <span class="cmt"># Pull deployment codebase</span><br>
-          $ <span class="cmd">git clone --branch v2.1.0 https://github.com/JoseLorenzana272/fortress-in-a-box.git</span><br>
-          $ <span class="cmd">cd fortress-in-a-box</span><br><br>
-          <span class="cmt"># Elevate execution rights and build</span><br>
-          $ <span class="cmd">chmod +x install.sh && ./install.sh</span><br><br>
-          <span class="cmt"># Define Git Repo, Grafana access, Discord Webhook</span><br>
-          <span class="cmt"># Deploying components to cluster namespaces...</span><br><br>
-          <span class="success">[+] SUCCESS: FORTRESS IS DEPLOYED AND ACTIVE</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- AUTHOR SECTION -->
-  <section id="author">
-    <div class="section-header">
-      <div>
-        <span class="section-meta">[SECTION 08 / BUILT BY]</span>
-        <h2>Created by<br>José Lorenzana</h2>
+  <section class="section" id="learning" aria-labelledby="learning-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="learning-h" data-i18n="learning.h2">Warns first, blocks when your apps are ready</h2>
+        <div class="span-6 start-7">
+          <p class="t-lead" data-i18n="learning.p">On a cluster that already runs apps, start in learning mode: policies warn instead of blocking. The report says what to fix in each app, and enforce mode refuses to turn on while an app would break.</p>
+        </div>
       </div>
-      <div>
-        <p class="section-desc">Computer Engineer · Support Engineer · International Speaker</p>
-        <p class="section-desc" style="margin-top:1rem;">Speaking on Fortress in a Box at <a href="https://blueteamcon.com/" target="_blank" rel="noopener">Blue Team Con</a> in Chicago, USA and <a href="https://blackhat.com/sector/" target="_blank" rel="noopener">SecTor</a> in Toronto, Canada.</p>
+      <div class="ui app fill" role="img" aria-label="The fortress audit report: a list of workloads with their status, beside the report that says what to fix in each one" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Fails" data-work="Fixing" data-done="Ready">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb">Workloads <i>/</i> <b>Learning mode</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Filter</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on">All<em>10</em></span>
+                <span class="ui-win__nav">Fails<em>4</em></span>
+                <span class="ui-win__nav">Ready<em>6</em></span>
+                <span class="ui-win__label">Policies</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>root</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>limits</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>latest</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Namespace</span><span>Workload</span><span>Status</span><span>Fixes</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">RL</span><span class="ui-win__who">radio-libre</span><span class="ui-win__sub">web · runs as root</span><span class="ui-win__st" data-st>Fails</span><span class="ui-win__age">2</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">PE</span><span class="ui-win__who">periodico</span><span class="ui-win__sub">cms · image uses :latest</span><span class="ui-win__st" data-st>Fails</span><span class="ui-win__age">1</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">AR</span><span class="ui-win__who">archivo</span><span class="ui-win__sub">api · no memory limit</span><span class="ui-win__st" data-st>Fails</span><span class="ui-win__age">1</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">DO</span><span class="ui-win__who">donaciones</span><span class="ui-win__sub">portal · writable filesystem</span><span class="ui-win__st" data-st>Fails</span><span class="ui-win__age">1</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">RL</span><span class="ui-win__who">radio-libre</span><span class="ui-win__sub">worker · all policies pass</span><span class="ui-win__st is-done" data-st>Ready</span><span class="ui-win__age">0</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">PE</span><span class="ui-win__who">periodico</span><span class="ui-win__sub">search · all policies pass</span><span class="ui-win__st is-done" data-st>Ready</span><span class="ui-win__age">0</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">AR</span><span class="ui-win__who">archivo</span><span class="ui-win__sub">uploads · all policies pass</span><span class="ui-win__st is-done" data-st>Ready</span><span class="ui-win__age">0</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">DO</span><span class="ui-win__who">donaciones</span><span class="ui-win__sub">receipts · all policies pass</span><span class="ui-win__st is-done" data-st>Ready</span><span class="ui-win__age">0</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">MA</span><span class="ui-win__who">mapas</span><span class="ui-win__sub">tiles · all policies pass</span><span class="ui-win__st is-done" data-st>Ready</span><span class="ui-win__age">0</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">MA</span><span class="ui-win__who">mapas</span><span class="ui-win__sub">api · all policies pass</span><span class="ui-win__st is-done" data-st>Ready</span><span class="ui-win__age">0</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-panel ui-term" data-ui="terminal-run">
+            <div class="ui-term__head">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-term__title">fortress audit report</span>
+              <span class="ui-meta">learning mode</span>
+              <span class="ui-spacer"></span>
+            </div>
+            <div class="ui-term__screen" data-term-screen>
+              <div class="ui-term__track" data-term-track>
+                <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>fortress audit report</span></div>
+                <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>10 of 10 workloads</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">radio-libre/web: runAsNonRoot</span><span class="ui-term__n">2 fixes</span><span class="ui-term__t">root</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">periodico/cms: pin the image</span><span class="ui-term__n">1 fix</span><span class="ui-term__t">latest</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">archivo/api: set a memory limit</span><span class="ui-term__n">1 fix</span><span class="ui-term__t">limits</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">donaciones/portal: read-only fs</span><span class="ui-term__n">1 fix</span><span class="ui-term__t">rootfs</span></div>
+                <div class="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
+                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Violations</span><span class="ui-term__val">5</span><span class="ui-term__dim">(4 workloads)</span></div>
+                <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Enforce mode</span><span class="ui-term__val">refused</span><span class="ui-term__dim">until fixed</span></div>
+                <div class="ui-term__ln ui-term__done" data-term-out data-term-done><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"/></svg></span><b>Report ready</b><span class="ui-term__dim">nothing was blocked</span></div>
+                <div class="ui-term__ln ui-term__cmd" data-term-next><span class="ui-term__cwd">~</span><span class="ui-term__sig">$</span><span class="ui-term__typed"></span><i class="ui-term__caret" aria-hidden="true"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-    <div style="display:flex; gap:1rem; flex-wrap:wrap;">
-      <a href="https://github.com/JoseLorenzana272" target="_blank" rel="noopener" class="btn-ghost">GITHUB</a>
-      <a href="https://www.linkedin.com/in/jose-lorenzana-medina/" target="_blank" rel="noopener" class="btn-ghost">LINKEDIN</a>
-      <a href="https://jose-lorenzana-portfolio.vercel.app/" target="_blank" rel="noopener" class="btn-ghost">PORTFOLIO</a>
     </div>
   </section>
 
-  <!-- CTA SECTION -->
-  <section style="border-bottom:none;">
-    <div class="cta-container">
-      <h2>Tactical Security for Vulnerable Missions</h2>
-      <p>MIT Licensed. Completely Free. Fully Transparent Auditable Code.</p>
-      <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
-        <a href="https://github.com/JoseLorenzana272/fortress-in-a-box" target="_blank" rel="noopener" class="btn-primary">GET STARTED ON GITHUB</a>
-        <a href="https://github.com/JoseLorenzana272/fortress-in-a-box/issues" target="_blank" rel="noopener" class="btn-ghost">SUBMIT AN ISSUE</a>
+  <section class="section ground-inverse" id="how" data-moment="iris-opens" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="how-h" data-i18n="how.h2">Fortress sets up four layers with one script</h2>
+        <p class="span-6 start-7 t-lead" data-i18n="how.p">install.sh installs Kyverno, Falco, Argo CD and Grafana, adds the Trivy workflow to your CI and points Argo CD at the policies in Git.</p>
+      </div>
+      <div class="dg-band frame" data-visual>
+        <div class="dg" data-diagram data-icon-base="assets/icons/"><script type="application/json">{"layout": "hub", "alt": "Fortress in the middle, connected to Trivy, Kyverno, Falco, Argo CD, Grafana, Loki, GitHub and Discord.", "center": {"label": "Fortress", "icon": "fortress"}, "spokes": [{"label": "Trivy", "icon": "trivy"}, {"label": "Kyverno", "icon": "kyverno"}, {"label": "Falco", "icon": "falco"}, {"label": "Argo CD", "icon": "argo"}, {"label": "Grafana", "icon": "grafana"}, {"label": "Loki", "icon": "loki"}, {"label": "GitHub", "icon": "github"}, {"label": "Discord", "icon": "discord"}], "motion": {"cycle": 3.2}}</script></div>
+      </div>
+      <div class="grid layers">
+        <div class="span-3"><h3><img src="assets/icons/trivy.svg" alt="" width="24" height="24" loading="lazy">Trivy image scans</h3><p data-i18n="how.trivy">Scans images in CI. An image with critical or high vulnerabilities is never pushed.</p></div>
+        <div class="span-3"><h3><img src="assets/icons/kyverno.svg" alt="" width="24" height="24" loading="lazy">Kyverno policies</h3><p data-i18n="how.kyverno">Blocks insecure pods: root, privileged, no limits, :latest images.</p></div>
+        <div class="span-3"><h3><img src="assets/icons/falco.svg" alt="" width="24" height="24" loading="lazy">Falco runtime alerts</h3><p data-i18n="how.falco">Watches the cluster live. A shell in a container sends an alert in seconds.</p></div>
+        <div class="span-3"><h3><img src="assets/icons/argo.svg" alt="" width="24" height="24" loading="lazy">Argo CD self-healing</h3><p data-i18n="how.argo">Restores the policies from Git. A deleted policy came back in 1 second in testing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="blocked" aria-labelledby="blocked-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <h2 id="blocked-h"><span data-i18n="blocked.h2">Pods the policies reject.</span> <span class="muted" data-i18n="blocked.h2b">Each one says what to change.</span></h2>
+          <dl class="stops">
+            <div><dt data-i18n="blocked.c1t">Privileged containers</dt><dd data-i18n="blocked.c1p">A privileged container can reach the node. Fortress rejects it before it starts.</dd></div>
+            <div><dt data-i18n="blocked.c2t">Containers that run as root</dt><dd data-i18n="blocked.c2p">Root inside a container makes every other bug worse.</dd></div>
+            <div><dt data-i18n="blocked.c3t">kubectl debug reading secrets</dt><dd data-i18n="blocked.c3p">Debug containers cannot mount the pod's volumes, so passwords stay out of reach.</dd></div>
+            <div><dt data-i18n="blocked.c4t">Added Linux capabilities</dt><dd data-i18n="blocked.c4p">SYS_ADMIN gives root powers without privileged mode. Only NET_BIND_SERVICE is allowed.</dd></div>
+          </dl>
+        </div>
+        <div class="frame frame--split frame--lit frame--term span-6 start-7" data-visual role="img" aria-label="Four kubectl commands rejected by Fortress, each with the field to change">
+          <div class="ui term-win piece" aria-hidden="true">
+            <div class="term-win__bar"><span class="term-win__dots"><i></i><i></i><i></i></span><b>kubectl</b><span class="sp"></span><span>enforce mode</span></div>
+            <div class="term"><span class="p">$</span> kubectl apply -f miner.yaml
+<span class="no">✗</span> Container "miner" cannot be privileged.
+  Remove securityContext.privileged: true.
+
+<span class="p">$</span> kubectl apply -f web.yaml
+<span class="no">✗</span> Container "web" must not run as root.
+  Set securityContext.runAsNonRoot: true.
+
+<span class="p">$</span> kubectl debug web-7d9f --custom=steal.json
+<span class="no">✗</span> Debug containers cannot mount the pod's
+  volumes (they may contain secrets).
+
+<span class="p">$</span> kubectl apply -f vpn.yaml
+<span class="no">✗</span> Containers cannot add Linux capabilities
+  (only NET_BIND_SERVICE is allowed).</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="exceptions" aria-labelledby="exceptions-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <h2 id="exceptions-h" data-i18n="exceptions.h2">Room for tools that need privileges</h2>
+          <p class="t-lead" style="margin-top: var(--s-5)" data-i18n="exceptions.p">Storage drivers like Longhorn need privileges. fortress allow lets them run, with a reason everyone can see, and apps deployed by users through Argo CD still cannot use it.</p>
+          <p style="margin-top: var(--s-5)"><a class="link" href="https://github.com/JoseLorenzana272/fortress-in-a-box#tools-that-need-privileges-fortress-allow" data-i18n="exceptions.link">Read how exceptions work</a></p>
+        </div>
+        <div class="frame frame--split frame--lit frame--term span-6 start-7" data-visual role="img" aria-label="fortress allow adds an exception for longhorn-system with its reason; fortress status shows the user project isolation still active">
+          <div class="ui term-win piece" aria-hidden="true">
+            <div class="term-win__bar"><span class="term-win__dots"><i></i><i></i><i></i></span><b>fortress allow</b><span class="sp"></span><span>admin</span></div>
+            <div class="term"><span class="p">$</span> fortress allow longhorn-system \
+    --reason "Longhorn needs privileged access to disks"
+<span class="dim">Pods in longhorn-system will skip 8 policies (root, privileged, limits...).
+Still protected: kubectl debug, Argo CD user apps, Falco alerts.</span>
+Type 'allow' to confirm: allow
+<span class="ok">✓</span> Exception added: longhorn-system
+
+<span class="p">$</span> fortress status
+<span class="dim">Isolation</span>   <span class="ok">✓</span> user project active
+<span class="dim">Exceptions</span>  <span class="warn">1</span>
+            longhorn-system - "Longhorn needs privileged access to disks"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="alerts" aria-labelledby="alerts-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 class="span-5" id="alerts-h" data-i18n="alerts.h2">An alert that says what to do next</h2>
+        <div class="span-6 start-7">
+          <p class="t-lead" data-i18n="alerts.p">Alerts reach Discord and Grafana with the pod, the namespace and a link to the runbook: what the alert means, when it is normal, and the first five steps.</p>
+          <p style="margin-top: var(--s-4)"><a class="link" href="runbooks/" data-i18n="alerts.link">Read the runbooks</a></p>
+        </div>
+      </div>
+      <div class="frame frame--hero frame--lit" data-visual style="margin-top: var(--s-7); min-height: 400px" role="img" aria-label="A Falco alert in Discord for Fortress Read Passwd File in radio-libre, with its runbook field, beside the runbook page that explains it">
+        <div class="ui alert-pair" aria-hidden="true">
+        <div class="alert-win">
+          <div class="alert-win__head"><span class="alert-win__av"></span><span class="alert-win__name">Falcosidekick</span><span class="alert-win__app">APP</span><span class="alert-win__time">Today at 03:12</span></div>
+          <div class="alert-embed">
+            <p class="alert-embed__desc">Warning: someone read /etc/passwd inside a container</p>
+            <div class="alert-embed__grid">
+              <div><b>rule</b>Fortress Read Passwd File</div>
+              <div><b>priority</b>Warning</div>
+              <div><b>source</b>syscall</div>
+              <div><b>k8s.ns.name</b><code>radio-libre</code></div>
+              <div><b>k8s.pod.name</b><code>web-7d9f</code></div>
+              <div class="rb"><b>runbook</b><code>fortressinabox.dev/runbooks</code></div>
+            </div>
+          </div>
+        </div>
+        <div class="rb-card">
+          <div class="rb-card__url">fortressinabox.dev/runbooks</div>
+          <h4>Fortress Read Passwd File</h4>
+          <p><b>What it means:</b> someone read /etc/passwd from a terminal inside a container.</p>
+          <p><b>Is it normal?</b> Only if someone on your team was debugging.</p>
+          <p><b>What to do:</b> check for a shell alert at the same time, then follow the five steps.</p>
+        </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="install" aria-labelledby="install-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="install-h" data-i18n="install.h2">Install with one command</h2>
+        <p data-i18n="install.p">You need a Kubernetes cluster, kubectl and Helm 3. The installer asks a few questions and suggests learning mode when apps are already running. Falco needs privileged pods, so it does not run on GKE Autopilot.</p>
+      </div>
+      <div class="grid">
+        <article class="card card--open card--row m-nolift span-4">
+          <h3 class="t-card"><span class="step-num">1</span> <span data-i18n="install.s1t">Clone a release</span></h3>
+          <p data-i18n="install.s1p">Each release pins every chart and policy version.</p>
+          <div class="panel"><div class="ui cmd term-win"><div class="term"><span class="p">$</span> git clone --branch v2.2.0 <wbr>https://github.com/JoseLorenzana272/<wbr>fortress-in-a-box</div></div></div>
+        </article>
+        <article class="card card--open card--row m-nolift span-4">
+          <h3 class="t-card"><span class="step-num">2</span> <span data-i18n="install.s2t">Run the installer</span></h3>
+          <p data-i18n="install.s2p">It installs every layer and the fortress command.</p>
+          <div class="panel"><div class="ui cmd term-win"><div class="term"><span class="p">$</span> cd fortress-in-a-box
+<span class="p">$</span> ./install.sh</div></div></div>
+        </article>
+        <article class="card card--open card--row m-nolift span-4">
+          <h3 class="t-card"><span class="step-num">3</span> <span data-i18n="install.s3t">Check the cluster</span></h3>
+          <p data-i18n="install.s3p">One line tells you if anything still needs a fix.</p>
+          <div class="panel"><div class="ui cmd term-win"><div class="term"><span class="p">$</span> fortress status
+<span class="dim">Audit</span>  <span class="hd">0 violations</span></div></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="creator" aria-labelledby="creator-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <h2 id="creator-h" data-i18n="creator.h2">Made by José Lorenzana</h2>
+          <p class="t-lead" style="margin-top: var(--s-5)" data-i18n="creator.p">Support and implementation engineer at ITM in Guatemala, working with OpenShift and Rancher for clients across Latin America.</p>
+          <div class="facts">
+            <span class="facts__label" data-i18n="creator.speaker">Speaker at</span>
+            <span data-i18n="creator.f1">Blue Team Con 2026, Chicago</span>
+            <span data-i18n="creator.f2">SecTor 2026, Toronto</span>
+          </div>
+          <div class="links">
+            <a class="link" href="https://www.linkedin.com/in/jose-lorenzana-medina/">LinkedIn</a>
+            <a class="link" href="https://github.com/JoseLorenzana272">GitHub</a>
+            <a class="link" href="https://jose-lorenzana-portfolio.vercel.app/" data-i18n="creator.portfolio">Portfolio</a>
+            <a class="link" href="https://youtu.be/ZHAzFcCH4t0" data-i18n="creator.demo">Watch the demo</a>
+          </div>
+        </div>
+        <div class="frame frame--split frame--photo span-6 start-7"><img src="img/creator-sector.jpg" alt="José Lorenzana at SecTor 2026 in Toronto, holding the flag of Guatemala" width="1250" height="1000" loading="lazy"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <h2 id="faq-h" data-i18n="faq.h2">Questions before you install</h2>
+          <p style="margin-top: var(--s-5)"><a class="link" href="https://github.com/JoseLorenzana272/fortress-in-a-box/issues" data-i18n="faq.link">Ask on GitHub</a></p>
+          <img class="faq-turtle" src="img/turtle.svg" alt="The Fortress in a Box turtle, carrying a castle on its shell" width="790" height="680" loading="lazy">
+        </div>
+        <div class="faq span-6 start-7">
+          <div class="faq__item"><h3 data-i18n="faq.q1">Does it cost anything?</h3><p data-i18n="faq.a1">No. Fortress and every tool it installs are free and open source. You pay only for your own cluster.</p></div>
+          <div class="faq__item"><h3 data-i18n="faq.q2">Will it break my apps?</h3><p data-i18n="faq.a2">Not if you start in learning mode. Policies only warn, and the report lists what to change in each app.</p></div>
+          <div class="faq__item"><h3 data-i18n="faq.q3">Does it work on my cluster?</h3><p data-i18n="faq.a3">It is tested on k3s, kind and GKE Standard. Clusters that allow privileged pods for Falco are expected to work.</p></div>
+          <div class="faq__item"><h3 data-i18n="faq.q4">What if an alert arrives at 3 a.m.?</h3><p data-i18n="faq.a4">Each alert links to its runbook, written for people who are not security experts.</p></div>
+        </div>
       </div>
     </div>
   </section>
 </main>
 
-<div class="utility-bar" aria-label="Quick actions">
-  <button class="utility-btn" id="backToTop" type="button">↑ TOP</button>
-</div>
-
-<footer>
-  <p>© 2026 FORTRESS IN A BOX · <a href="https://github.com/JoseLorenzana272">JOSE LORENZANA</a></p>
-  <div class="footer-links">
-    <a href="https://github.com/JoseLorenzana272/fortress-in-a-box" target="_blank" rel="noopener">GITHUB</a>
-    <a href="https://www.linkedin.com/in/jose-lorenzana-medina/" target="_blank" rel="noopener">LINKEDIN</a>
+<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h" data-i18n="close.h2">Kubernetes security your team can run</h2>
+        <p data-i18n="close.p">Free, open source, and installed in one command.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="#install"><span data-i18n="cta">Install Fortress</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><img src="img/turtle.svg" alt="" width="35" height="30" loading="lazy">Fortress in a Box</a>
+          <p class="footer__lede" data-i18n="footer.lede">Kubernetes security for organizations without a security budget.</p>
+        </div>
+        <div class="span-2 footer__col"><h3 data-i18n="footer.product">Product</h3><ul><li><a href="#how" data-i18n="nav.how">How it works</a></li><li><a href="#learning" data-i18n="nav.learning">Learning mode</a></li><li><a href="#exceptions" data-i18n="footer.exceptions">Exceptions</a></li></ul></div>
+        <div class="span-2 footer__col"><h3 data-i18n="footer.docs">Docs</h3><ul><li><a href="https://github.com/JoseLorenzana272/fortress-in-a-box#readme" data-i18n="footer.documentation">Documentation</a></li><li><a href="https://github.com/JoseLorenzana272/fortress-in-a-box#what-fortress-does-not-protect" data-i18n="footer.limits">What it does not protect</a></li><li><a href="runbooks/">Runbooks</a></li></ul></div>
+        <div class="span-2 footer__col"><h3 data-i18n="footer.project">Project</h3><ul><li><a href="https://github.com/JoseLorenzana272/fortress-in-a-box">GitHub</a></li><li><a href="https://github.com/JoseLorenzana272/fortress-in-a-box/releases" data-i18n="footer.releases">Releases</a></li><li><a href="https://github.com/JoseLorenzana272/fortress-in-a-box/issues" data-i18n="footer.issue">Report an issue</a></li></ul></div>
+        <div class="span-2 footer__col"><h3 data-i18n="footer.creator">Creator</h3><ul><li><a href="https://www.linkedin.com/in/jose-lorenzana-medina/">LinkedIn</a></li><li><a href="https://jose-lorenzana-portfolio.vercel.app/" data-i18n="creator.portfolio">Portfolio</a></li><li><a href="https://youtu.be/ZHAzFcCH4t0" data-i18n="creator.demo">Watch the demo</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Fortress in a Box · <span data-i18n="footer.mit">MIT licence</span></span>
+        <span id="fn1" data-i18n="footer.fn">1. International Committee of the Red Cross, January 2022.</span>
+        <span data-i18n="footer.marks">Product names and logos are trademarks of their owners.</span>
+      </div>
+    </div>
   </div>
 </footer>
 
 <script>
-  function copyInstall(btn) {
-    const cmd = 'git clone --branch v2.1.0 https://github.com/JoseLorenzana272/fortress-in-a-box.git && cd fortress-in-a-box && chmod +x install.sh && ./install.sh';
-    navigator.clipboard.writeText(cmd).then(() => {
-      btn.classList.add('copied');
-      btn.innerHTML = `COPIED`;
-      setTimeout(() => {
-        btn.classList.remove('copied');
-        btn.innerHTML = `COPY`;
-      }, 2000);
-    });
+/* EN/ES: the English text is in the page; Spanish replaces it on request and is remembered */
+(function () {
+  var es = {
+    "skip": "Ir al contenido",
+    "nav.why": "Por qué", "nav.how": "Cómo funciona", "nav.learning": "Modo aprendizaje", "nav.alerts": "Alertas", "nav.creator": "Creador",
+    "cta": "Instalar Fortress", "cta.short": "Instalar", "cta.github": "Ver el código en GitHub",
+    "hero.pill": "Espacio para herramientas que necesitan privilegios",
+    "hero.h1a": "Seguridad", "hero.h1b": "para Kubernetes, hecha para ONGs, periodistas y activistas",
+    "hero.lead": "Un comando instala 9 políticas, detección en tiempo real, autorreparación desde Git y alertas. Gratis y open source, con licencia MIT.",
+    "why.h2": "Hecho para equipos sin equipo de seguridad",
+    "why.p": "Las organizaciones que defienden a personas sufren ataques como cualquier empresa, pero casi nunca tienen a alguien que lleve la seguridad. Fortress pone las defensas de una gran empresa al alcance de un equipo pequeño.",
+    "why.fig": "personas vieron expuestos sus datos en el ataque a la Cruz Roja de 2022.<sup><a href=\"#fn1\">1</a></sup>",
+    "learning.h2": "Primero avisa, después bloquea",
+    "learning.p": "En un cluster que ya tiene apps, empieza en modo aprendizaje: las políticas avisan en vez de bloquear. El reporte dice qué arreglar en cada app, y el modo enforce no se activa mientras alguna app se rompería.",
+    "how.h2": "Fortress instala cuatro capas con un script",
+    "how.p": "install.sh instala Kyverno, Falco, Argo CD y Grafana, añade el workflow de Trivy a tu CI y hace que Argo CD vigile las políticas en Git.",
+    "how.trivy": "Escanea las imágenes en el CI. Una imagen con vulnerabilidades críticas o altas no se publica.",
+    "how.kyverno": "Bloquea pods inseguros: root, privilegiados, sin límites, imágenes :latest.",
+    "how.falco": "Vigila el cluster en vivo. Una shell en un contenedor genera una alerta en segundos.",
+    "how.argo": "Restaura las políticas desde Git. Una política borrada volvió en 1 segundo en las pruebas.",
+    "blocked.h2": "Pods que las políticas rechazan.", "blocked.h2b": "Cada rechazo dice qué cambiar.",
+    "blocked.c1t": "Contenedores privilegiados", "blocked.c1p": "Un contenedor privilegiado puede llegar al nodo. Fortress lo rechaza antes de que arranque.",
+    "blocked.c2t": "Contenedores que corren como root", "blocked.c2p": "Root dentro de un contenedor empeora cualquier otro fallo.",
+    "blocked.c3t": "kubectl debug leyendo secretos", "blocked.c3p": "Los contenedores de depuración no pueden montar los volúmenes del pod, así que las contraseñas quedan fuera de su alcance.",
+    "blocked.c4t": "Capabilities de Linux añadidas", "blocked.c4p": "SYS_ADMIN da poderes de root sin modo privilegiado. Solo se permite NET_BIND_SERVICE.",
+    "exceptions.h2": "Espacio para herramientas que necesitan privilegios",
+    "exceptions.p": "Drivers de almacenamiento como Longhorn necesitan privilegios. fortress allow los deja funcionar, con un motivo a la vista de todos, y las apps que los usuarios despliegan con Argo CD siguen sin poder usarlo.",
+    "exceptions.link": "Leer cómo funcionan las excepciones",
+    "alerts.h2": "Una alerta que dice qué hacer",
+    "alerts.p": "Las alertas llegan a Discord y a Grafana con el pod, el namespace y un enlace al runbook: qué significa, cuándo es normal y los primeros cinco pasos.",
+    "alerts.link": "Leer los runbooks",
+    "install.h2": "Se instala con un comando",
+    "install.p": "Necesitas un cluster de Kubernetes, kubectl y Helm 3. El instalador hace algunas preguntas y sugiere el modo aprendizaje cuando ya hay apps corriendo. Falco necesita pods privilegiados, así que no funciona en GKE Autopilot.",
+    "install.s1t": "Clonar una versión", "install.s1p": "Cada versión fija las versiones de cada chart y política.",
+    "install.s2t": "Ejecutar el instalador", "install.s2p": "Instala cada capa y el comando fortress.",
+    "install.s3t": "Revisar el cluster", "install.s3p": "Una línea te dice si algo todavía necesita arreglo.",
+    "creator.h2": "Creado por José Lorenzana",
+    "creator.p": "Ingeniero de soporte e implementación en ITM, en Guatemala, donde trabaja con OpenShift y Rancher para clientes de toda Latinoamérica.",
+    "creator.speaker": "Ponente en", "creator.f1": "Blue Team Con 2026, Chicago", "creator.f2": "SecTor 2026, Toronto",
+    "creator.portfolio": "Portafolio", "creator.demo": "Ver la demo",
+    "faq.h2": "Preguntas antes de instalar", "faq.link": "Preguntar en GitHub",
+    "faq.q1": "¿Cuesta algo?", "faq.a1": "No. Fortress y todas las herramientas que instala son gratis y open source. Solo pagas tu propio cluster.",
+    "faq.q2": "¿Va a romper mis apps?", "faq.a2": "No, si empiezas en modo aprendizaje. Las políticas solo avisan, y el reporte dice qué cambiar en cada app.",
+    "faq.q3": "¿Funciona en mi cluster?", "faq.a3": "Está probado en k3s, kind y GKE Standard. Los clusters que permiten pods privilegiados para Falco deberían funcionar.",
+    "faq.q4": "¿Y si llega una alerta a las 3 de la mañana?", "faq.a4": "Cada alerta enlaza a su runbook, escrito para personas que no son expertas en seguridad.",
+    "close.h2": "Seguridad para Kubernetes que tu equipo puede operar", "close.p": "Gratis, open source y se instala con un comando.",
+    "footer.lede": "Seguridad para Kubernetes para organizaciones sin presupuesto de seguridad.",
+    "footer.product": "Producto", "footer.exceptions": "Excepciones", "footer.docs": "Documentación", "footer.documentation": "Documentación",
+    "footer.limits": "Lo que no protege", "footer.project": "Proyecto", "footer.releases": "Versiones", "footer.issue": "Reportar un problema",
+    "footer.creator": "Creador", "footer.mit": "Licencia MIT", "footer.fn": "1. Comité Internacional de la Cruz Roja, enero de 2022.",
+    "footer.marks": "Los nombres y logos de productos son marcas de sus dueños."
+  };
+  var nodes = document.querySelectorAll('[data-i18n]');
+  var en = {};
+  nodes.forEach(function (n) { var k = n.getAttribute('data-i18n'); if (!(k in en)) en[k] = n.innerHTML; });
+  var h1 = document.getElementById('hero-h');
+  var btn = document.querySelector('[data-lang-toggle]');
+  function apply(lang) {
+    var dict = lang === 'es' ? es : en;
+    nodes.forEach(function (n) { var k = n.getAttribute('data-i18n'); if (dict[k] != null) n.innerHTML = dict[k]; });
+    document.documentElement.lang = lang;
+    h1.setAttribute('aria-label', lang === 'es' ? 'Seguridad para Kubernetes para ONGs, periodistas y activistas' : 'Kubernetes security for NGOs, journalists and activists');
+    btn.textContent = lang === 'es' ? 'EN' : 'ES';
+    btn.setAttribute('aria-label', lang === 'es' ? 'Read in English' : 'Leer en español');
   }
-
-  const utilityBar = document.querySelector('.utility-bar');
-  const backToTopButton = document.getElementById('backToTop');
-
-  function updateUtilityVisibility() {
-    if (!utilityBar) return;
-    const shouldShow = window.scrollY > 260;
-    utilityBar.classList.toggle('hidden', !shouldShow);
-  }
-
-  if (backToTopButton) {
-    backToTopButton.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  }
-
-  window.addEventListener('scroll', updateUtilityVisibility, { passive: true });
-  updateUtilityVisibility();
+  var saved = null;
+  try { saved = localStorage.getItem('fortress-lang'); } catch (e) {}
+  if (saved === 'es' || (!saved && /^es\b/i.test(navigator.language || ''))) apply('es');
+  btn.addEventListener('click', function () {
+    var next = document.documentElement.lang === 'es' ? 'en' : 'es';
+    apply(next);
+    try { localStorage.setItem('fortress-lang', next); } catch (e) {}
+  });
+})();
 </script>
+<script>
+/* the nav link of the section on screen is marked */
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.nav__links .nav__link[href^="#"]'));
+  var secs = [].slice.call(document.querySelectorAll('main > section[id]'));
+  var seen = {};
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { seen[e.target.id] = e.isIntersecting; });
+    var on = secs.filter(function (sec) { return seen[sec.id]; })[0];
+    links.forEach(function (a) {
+      if (on && a.getAttribute('href') === '#' + on.id) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  secs.forEach(function (sec) { io.observe(sec); });
+})();
+</script>
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/diagrams/mount.js"></script>
 </body>
 </html>
