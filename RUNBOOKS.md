@@ -135,6 +135,18 @@ Falco watches the whole Linux kernel, not only your pods. When an alert says `k8
 
 On a machine that only runs Kubernetes, these alerts are rare and worth checking. On a laptop or a machine with Docker, kind or WSL, most of them are expected.
 
+## Alert in Discord but not in Grafana
+
+On WSL or a laptop, after the machine sleeps or WSL restarts, Falco can keep stamping events with an old time, hours behind the clock. Discord still gets the alert (its `time` field shows that old time), but Loki rejects entries that old, so Grafana never shows them.
+
+Restart Falco so it reads the clock again:
+
+```bash
+kubectl delete pod -n falco -l app.kubernetes.io/name=falco
+```
+
+The next alerts reach Grafana. The ones sent before the restart are only in Discord.
+
 ## Other alerts
 
 Falco has many more rules. The [Falco rules repository](https://github.com/falcosecurity/rules) describes each one. For any alert, the steps in [Start here](#got-an-alert-start-here) are a safe place to begin.
