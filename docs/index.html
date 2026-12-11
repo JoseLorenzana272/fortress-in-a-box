@@ -93,6 +93,8 @@
   @media (max-width: 639px) { .term { font-size: 11px; padding: 14px; } .term .row { grid-template-columns: 76px 1fr; } }
 
   /* the terminal-run fragment and the window in the Fortress navy */
+  .app .ui-term .ui-term__key { width: 112px; }
+  @media (max-width: 639px) { .app .ui-term .ui-term__key { width: 104px; } }
   .app .ui-term { --fx-bg: #0a1f3d; --fx-surface: #0f2a50; --fx-ink: #e6eef8; --fx-muted: #8ea3bf; --fx-accent: #5fb3ff; }
 
   /* app frame (sections-library.md, app-frame) */
@@ -322,10 +324,10 @@ warn, so nothing breaks while you fix them.
               <div class="ui-term__track" data-term-track>
                 <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd>fortress audit report</span></div>
                 <div class="ui-term__ln ui-term__meter" data-term-out data-term-meter><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count>10 of 10 workloads</span></div>
-                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">radio-libre/web: runAsNonRoot</span><span class="ui-term__n">2 fixes</span><span class="ui-term__t">root</span></div>
-                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">periodico/cms: pin the image</span><span class="ui-term__n">1 fix</span><span class="ui-term__t">latest</span></div>
-                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">archivo/api: set a memory limit</span><span class="ui-term__n">1 fix</span><span class="ui-term__t">limits</span></div>
-                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">donaciones/portal: read-only fs</span><span class="ui-term__n">1 fix</span><span class="ui-term__t">rootfs</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">radio-libre/web</span><span class="ui-term__n">2 fixes</span><span class="ui-term__t">root</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">periodico/cms</span><span class="ui-term__n">1 fix</span><span class="ui-term__t">latest</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">archivo/api</span><span class="ui-term__n">1 fix</span><span class="ui-term__t">limits</span></div>
+                <div class="ui-term__ln ui-term__log" data-term-out data-term-step><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg><span class="ui-term__path">donaciones/portal</span><span class="ui-term__n">1 fix</span><span class="ui-term__t">rootfs</span></div>
                 <div class="ui-term__ln ui-term__gap" data-term-out aria-hidden="true"></div>
                 <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Violations</span><span class="ui-term__val">5</span><span class="ui-term__dim">(4 workloads)</span></div>
                 <div class="ui-term__ln ui-term__sum" data-term-out><span class="ui-term__key">Enforce mode</span><span class="ui-term__val">refused</span><span class="ui-term__dim">until fixed</span></div>
