@@ -3,82 +3,75 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Runbooks — Fortress in a Box</title>
+  <title>Runbooks: Fortress in a Box</title>
   <meta name="description" content="What to do when Fortress in a Box sends an alert.">
   <!-- Short address used in every alert - the runbooks live in the repository -->
   <meta http-equiv="refresh" content="2; url=https://github.com/JoseLorenzana272/fortress-in-a-box/blob/main/RUNBOOKS.md">
   <meta name="robots" content="noindex">
   <link rel="canonical" href="https://github.com/JoseLorenzana272/fortress-in-a-box/blob/main/RUNBOOKS.md">
-  <link rel="icon" href="../favicon.ico" sizes="any">
-  <meta name="theme-color" content="#050505">
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
+  <link rel="icon" href="../img/turtle.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta name="theme-color" content="#f5f8fc">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #050505;
-      --surface: #0d0d0d;
-      --border: #222222;
-      --border-bright: #444444;
-      --text: #ffffff;
-      --text-muted: #8c8c8c;
-      --accent: #6bb6ff;
-      --sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-      --mono: 'Space Mono', monospace;
+      --bg: #f5f8fc; --surface: #e8f0f9; --ink: #052044; --muted: #586c87; --line: rgb(5 32 68 / .1);
+      --accent: #0876d3; --accent-ink: #ffffff;
+      --sans: "Manrope", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
     }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      background: var(--bg); color: var(--text); font-family: var(--sans);
-      min-height: 100vh; display: flex; flex-direction: column;
-    }
-    nav {
-      display: flex; align-items: center;
-      padding: 1.2rem 2rem; border-bottom: 1px solid var(--border);
-    }
-    .nav-logo {
-      display: flex; align-items: center; gap: 0.8rem;
-      font-family: var(--mono); font-size: 0.85rem; font-weight: 700;
-      color: var(--text); text-decoration: none; letter-spacing: -0.02em;
-    }
-    .nav-logo img { height: 22px; width: auto; filter: grayscale(1) brightness(1.5); }
-    main {
-      flex: 1; display: flex; flex-direction: column; justify-content: center;
-      width: 100%; max-width: 640px; margin: 0 auto; padding: 3rem 1rem;
-    }
-    .label { font-family: var(--mono); font-size: 0.75rem; color: var(--accent); margin-bottom: 1.2rem; }
-    h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 1.2rem; }
-    p { color: var(--text-muted); font-size: 1.05rem; line-height: 1.6; margin-bottom: 2.2rem; }
-    .actions { display: flex; gap: 1rem; flex-wrap: wrap; }
-    .btn-primary, .btn-ghost {
-      display: inline-flex; align-items: center; gap: 0.5rem;
-      font-family: var(--mono); font-size: 0.8rem; padding: 0.9rem 1.8rem;
-      text-decoration: none; text-transform: uppercase;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
-    }
-    .btn-primary { background: var(--accent); color: #04111f; font-weight: 700; border: 1px solid var(--accent); }
-    .btn-primary:hover { background: transparent; color: var(--accent); }
-    .btn-ghost { color: var(--text); border: 1px solid var(--border-bright); }
-    .btn-ghost:hover { border-color: var(--accent); background: rgba(107, 182, 255, 0.08); }
-    footer { font-family: var(--mono); font-size: 0.7rem; color: var(--text-muted); padding: 1.2rem 2rem; border-top: 1px solid var(--border); }
-    @media (max-width: 600px) { nav, footer { padding: 1rem; } .btn-primary, .btn-ghost { width: 100%; justify-content: center; } }
+    body { background: var(--bg); color: var(--ink); font: 400 17px/1.55 var(--sans); min-height: 100vh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
+    nav { display: flex; align-items: center; height: 72px; padding: 0 clamp(24px, 5.5vw, 80px); border-bottom: 1px solid var(--line); }
+    .nav-logo { display: flex; align-items: center; gap: 10px; font: 500 20px/1 var(--sans); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+    .nav-logo img { height: 30px; width: auto; }
+    main { flex: 1; display: flex; flex-direction: column; justify-content: center; width: 100%; max-width: 680px; margin: 0 auto; padding: 64px 24px; }
+    .label { font: 500 13px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 20px; }
+    h1 { font: 500 clamp(36px, 6vw, 56px)/1.05 var(--sans); letter-spacing: -0.035em; margin-bottom: 20px; }
+    p { font-size: 19px; color: var(--ink); margin-bottom: 32px; max-width: 56ch; }
+    .bar { height: 3px; border-radius: 3px; background: var(--surface); overflow: hidden; margin-bottom: 32px; }
+    .bar i { display: block; height: 100%; background: var(--accent); transform-origin: left; animation: fill 2s linear both; }
+    @keyframes fill { from { transform: scaleX(0); } }
+    @media (prefers-reduced-motion: reduce) { .bar { display: none; } }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 24px; border-radius: 10px; font: 500 16px/1 var(--sans); text-decoration: none; transition: background .15s, border-color .15s, transform .15s; }
+    .btn:hover { transform: translateY(-1px); } .btn:active { transform: translateY(0); }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); }
+    .btn-primary:hover { background: #0667bb; }
+    .btn-ghost { color: var(--ink); border: 1px solid rgb(5 32 68 / .18); }
+    .btn-ghost:hover { border-color: var(--accent); }
+    footer { font: 400 13px/1 var(--mono); color: var(--muted); padding: 24px clamp(24px, 5.5vw, 80px); border-top: 1px solid var(--line); }
+    @media (max-width: 600px) { .btn { width: 100%; justify-content: center; } }
   </style>
 </head>
 <body>
   <nav>
-    <a href="../" class="nav-logo">
-      <img src="../fortess-turtle.png" alt="Logo">
-      FORTRESS in a BOX
-    </a>
+    <a href="../" class="nav-logo"><img src="../img/turtle.svg" alt="" width="35" height="30">Fortress in a Box</a>
   </nav>
   <main>
-    <div class="label">// RUNBOOKS</div>
-    <h1>What to do when Fortress sends an alert</h1>
-    <p>Taking you to the runbooks on GitHub: what each alert means, when it's normal, and what to do.</p>
+    <div class="label">Runbooks</div>
+    <h1 data-es="Qué hacer cuando Fortress envía una alerta">What to do when Fortress sends an alert</h1>
+    <p data-es="Te llevamos a los runbooks en GitHub: qué significa cada alerta, cuándo es normal y qué hacer.">Taking you to the runbooks on GitHub: what each alert means, when it is normal, and what to do.</p>
+    <div class="bar" aria-hidden="true"><i></i></div>
     <div class="actions">
-      <a class="btn-primary" href="https://github.com/JoseLorenzana272/fortress-in-a-box/blob/main/RUNBOOKS.md">Open the runbooks →</a>
-      <a class="btn-ghost" href="../">Fortress home</a>
+      <a class="btn btn-primary" href="https://github.com/JoseLorenzana272/fortress-in-a-box/blob/main/RUNBOOKS.md" data-es="Abrir los runbooks →">Open the runbooks →</a>
+      <a class="btn btn-ghost" href="../" data-es="Inicio de Fortress">Fortress home</a>
     </div>
   </main>
   <footer>fortressinabox.dev/runbooks</footer>
+  <script>
+    /* Spanish when the visitor chose it on the landing page, or the browser is in Spanish */
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('fortress-lang'); } catch (e) {}
+      if (saved === 'es' || (!saved && /^es\b/i.test(navigator.language || ''))) {
+        document.documentElement.lang = 'es';
+        document.querySelectorAll('[data-es]').forEach(function (el) { el.textContent = el.getAttribute('data-es'); });
+      }
+    })();
+  </script>
 </body>
 </html>
