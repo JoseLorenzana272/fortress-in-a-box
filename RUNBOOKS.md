@@ -36,7 +36,7 @@ kubectl get pod web-7d9f -n radio-libre -o yaml > web-7d9f-pod.yaml
 Then save the alerts. In Grafana, open the menu of the **Alert log** panel and choose **Inspect → Data → Download CSV**. Or, from a terminal, save the last 7 days of alerts:
 
 ```
-kubectl get --raw "/api/v1/namespaces/monitoring/services/loki-gateway:80/proxy/loki/api/v1/query_range?query=%7Bsource%3D%22syscall%22%7D&limit=5000&start=$(date -d '-7 days' +%s)000000000" > fortress-alerts.json
+kubectl exec -n monitoring deploy/grafana -c grafana -- wget -qO- "http://loki-gateway/loki/api/v1/query_range?query=%7Bsource%3D%22syscall%22%7D&limit=5000&start=$(date -d '-7 days' +%s)000000000" > fortress-alerts.json
 ```
 
 Loki keeps alerts for 30 days.
