@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fortressinabox.dev/sitemap.xml
+Sitemap: https://www.fortressinabox.dev/sitemap.xml

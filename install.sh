@@ -313,6 +313,7 @@ install_monitoring() {
         --set admin.existingSecret=grafana-admin \
         --set admin.userKey=admin-user \
         --set admin.passwordKey=admin-password \
+        --set image.tag=12.4.18 \
         --set service.type=ClusterIP \
         --set persistence.enabled=true \
         --set persistence.size=2Gi \
@@ -340,6 +341,7 @@ install_monitoring() {
         grafana_dashboard=1 --overwrite
 
     kubectl apply -f k8s/grafana/datasource-loki.yaml
+    kubectl apply -f k8s/grafana/loki-network-policy.yaml
 
     print_success "Monitoring stack installed."
 }
